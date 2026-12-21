@@ -12,7 +12,7 @@ for (let r = 0; r < rows; r++) {
   grid.push(row);
 }
 
-grid[0, 0].visited = true;
+grid[0][0].visited = true;
 
 let stack = [[0, 0]];
 

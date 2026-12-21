@@ -7,6 +7,9 @@ const ctx = canvas.getContext('2d');
 function resize() {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
+
+  const offsetX = 0;
+  const offsetY = 0;
 }
 
 let lastTime = 0;
@@ -24,16 +27,19 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 
-function update() {
-  
+function update(dt) {
+  updateBall(dt);
 }
 
 function render() {
   ctx.fillStyle = '#111';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  ctx.fillStyle = '#4af';
-  ctx.fillRect(100, 100, 50, 50);
+  offsetX = (canvas.width - cols * CELL) / 2;
+  offsetY = (canvas.height - rows * CELL) / 2;
+
+  drawMaze(ctx, grid, offsetX, offsetY, CELL)
+  drawBall(ctx, ball);
 }
 
 window.addEventListener('resize', resize)
