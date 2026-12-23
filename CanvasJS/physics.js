@@ -1,11 +1,14 @@
-const ball = {x: 200, y: 200, vx: 0, vy: 0, r: 10};
+const ball = {x: 500, y: 200, vx: 0, vy: 0, r: 10};
 
 const G = 1500;
+const restitution = 0.7;
 
 function updateBall(dt) {
   ball.vy += G * dt; // px/s * s
   ball.x += ball.vx * dt;
   ball.y += ball.vy * dt;
+
+  resolveCollisions()
 }
 
 function drawBall(ctx, ball) {
@@ -29,4 +32,57 @@ function resolveCollisions() {
   }
 }
 
-function resolveSegment(ball, x1, y1, x2, y2) {};
+function resolveSegment(ball, x1, y1, x2, y2) {
+  // Vector
+  const abx = x2 - x1;
+  const aby = y2 - y1;
+
+  // Vector from start to ball
+  const apx = ball.x - x1;
+  const apy = ball.y - y1;
+
+  // Parameter projection 
+  let t = (apx * abx + apy * aby) / (abx * abx + aby * aby);
+
+  if (t < 0) {
+    t = 0;
+  } else if (t > 1) {
+    t = 1;
+  }
+
+  // Near dot on segment
+  let cx = x1 + t * abx;
+  let cy = y1 + t * aby;
+
+  // Vector from near dot to center ball and distance
+  let dx = ball.x - cx;
+  let dy = ball.y - cy;
+
+  // Sum Sqrt
+  let sqr = Math.sqrt(dx * dx + dy * dy);
+
+  if (sqr < 0.0001) {
+    return;
+  }
+
+  if (sqr < ball.r) {
+   // Normal
+   let nx = dx / sqr
+   let ny = dy / sqr
+
+ 
+   // Deep 
+   let depth = ball.r - sqr;
+
+   // Pushing 
+   ball.x += nx * depth;
+   ball.y += ny * depth; 
+
+   let vn = ball.vx * nx + ball.vy * ny;
+  
+   if (vn < 0) { 
+    ball.vx -= (1 + restitution) * vn * nx;
+    ball.vy -= (1 + restitution) * vn * ny;
+   }
+  }
+};

@@ -4,12 +4,12 @@ console.log('canvas:', document.getElementById('game'));
 const canvas = document.getElementById('game')
 const ctx = canvas.getContext('2d');
 
+let offsetX = 0;
+let offsetY = 0;
+
 function resize() {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
-
-  const offsetX = 0;
-  const offsetY = 0;
 }
 
 let lastTime = 0;
