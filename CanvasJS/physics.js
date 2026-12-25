@@ -1,14 +1,62 @@
-const ball = {x: 500, y: 200, vx: 0, vy: 0, r: 10};
+const ball = {x: 800, y: 200, vx: 0, vy: 0, r: 10};
 
 const G = 1500;
 const restitution = 0.7;
 
+const keys = {left: "ArrowLeft", right: "ArrowRight", up: "ArrowUp", down:  "ArrowDown"};  
+
+const pressed = {left: false, right: false, up: false, down: false};
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === keys.left) {
+    pressed.left = true;
+  } else if (e.key === keys.right) {
+    pressed.right = true;
+  } else if (e.key === keys.up) {
+    pressed.up = true
+  } else if (e.key === keys.down) {
+    pressed.down = true
+  }
+})
+
+document.addEventListener('keyup', (e) => {
+  if (e.key === keys.left) {
+    pressed.left = false;
+  } else if (e.key === keys.right) {
+    pressed.right = false;
+  } else if (e.key === keys.up) {
+    pressed.up = false
+  } else if (e.key === keys.down) {
+    pressed.down = false
+  }
+})
+
 function updateBall(dt) {
-  ball.vy += G * dt; // px/s * s
+  let gx = 0;
+  let gy = G;
+
+  if (pressed.left) {
+    gx = -G;
+  }
+
+  if (pressed.right) {
+    gx = G
+  }
+
+  if (pressed.up) {
+    gy = -G 
+  }
+
+  if (pressed.down) {
+    gy = 2 * G
+  }
+
+  ball.vx += gx * dt;
+  ball.vy += gy * dt;
   ball.x += ball.vx * dt;
   ball.y += ball.vy * dt;
 
-  resolveCollisions()
+  resolveCollisions();
 }
 
 function drawBall(ctx, ball) {
@@ -27,6 +75,27 @@ function resolveCollisions() {
         const y = offsetY + r * CELL;
         
         resolveSegment(ball, x, y + CELL, x + CELL, y + CELL)
+      }
+
+      if (grid[r][c].walls & 1) {
+        const x = offsetX + c * CELL;
+        const y = offsetY + r * CELL;
+
+        resolveSegment(ball, x, y, x + CELL, y)
+      }
+
+     if (grid[r][c].walls & 2) {
+        const x = offsetX + c * CELL;
+        const y = offsetY + r * CELL;
+
+        resolveSegment(ball, x + CELL, y, x + CELL, y + CELL);
+      }
+
+      if (grid[r][c].walls & 8) {
+        const x = offsetX + c * CELL;
+        const y = offsetY + r * CELL;
+
+        resolveSegment(ball, x, y, x, y + CELL);
       }
     }
   }
