@@ -2,6 +2,7 @@ const ball = {x: 800, y: 200, vx: 0, vy: 0, r: 10};
 
 const G = 1500;
 const restitution = 0.7;
+const BREAK_SPEED = 500;
 
 const keys = {left: "ArrowLeft", right: "ArrowRight", up: "ArrowUp", down:  "ArrowDown"};  
 
@@ -74,34 +75,34 @@ function resolveCollisions() {
         const x = offsetX + c * CELL;
         const y = offsetY + r * CELL;
         
-        resolveSegment(ball, x, y + CELL, x + CELL, y + CELL)
+        resolveSegment(ball, x, y + CELL, x + CELL, y + CELL, r, c, 4)
       }
 
       if (grid[r][c].walls & 1) {
         const x = offsetX + c * CELL;
         const y = offsetY + r * CELL;
 
-        resolveSegment(ball, x, y, x + CELL, y)
+        resolveSegment(ball, x, y, x + CELL, y, r, c, 1)
       }
 
      if (grid[r][c].walls & 2) {
         const x = offsetX + c * CELL;
         const y = offsetY + r * CELL;
 
-        resolveSegment(ball, x + CELL, y, x + CELL, y + CELL);
+        resolveSegment(ball, x + CELL, y, x + CELL, y + CELL, r, c, 2);
       }
 
       if (grid[r][c].walls & 8) {
         const x = offsetX + c * CELL;
         const y = offsetY + r * CELL;
 
-        resolveSegment(ball, x, y, x, y + CELL);
+        resolveSegment(ball, x, y, x, y + CELL, r, c, 8);
       }
     }
   }
 }
 
-function resolveSegment(ball, x1, y1, x2, y2) {
+function resolveSegment(ball, x1, y1, x2, y2, r, c, dir) {
   // Vector
   const abx = x2 - x1;
   const aby = y2 - y1;
@@ -148,10 +149,47 @@ function resolveSegment(ball, x1, y1, x2, y2) {
    ball.y += ny * depth; 
 
    let vn = ball.vx * nx + ball.vy * ny;
-  
-   if (vn < 0) { 
-    ball.vx -= (1 + restitution) * vn * nx;
-    ball.vy -= (1 + restitution) * vn * ny;
+ 
+   if (vn < -BREAK_SPEED) {
+      grid[r][c].walls &= ~dir
+    
+      let nr, nc, opposite;
+      
+     if (dir === 1) {
+       nr = r - 1;
+       nc = c;
+
+       opposite = 4 
+      
+      } else if (dir === 2) {
+        nr = r
+        nc = c + 1
+
+        opposite = 8
+
+      } else if (dir === 4) {
+        nr = r + 1
+        nc = c
+
+        opposite = 1
+
+      } else if (dir === 8) {
+        nr = r
+        nc = c - 1
+
+        opposite = 2
+
+      }
+
+       if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+           grid[nr][nc].walls &= ~opposite
+      }
+
+      ball.vx *= 0.5;
+      ball.vy *= 0.5; 
+   } else if (vn < 0) {
+      ball.vx -= (1 + restitution) * vn * nx;
+      ball.vy -= (1 + restitution) * vn * ny;
    }
   }
 };
