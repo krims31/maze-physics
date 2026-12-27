@@ -3,6 +3,7 @@ const ball = {x: 800, y: 200, vx: 0, vy: 0, r: 10};
 const G = 1500;
 const restitution = 0.7;
 const BREAK_SPEED = 500;
+let SHAKE = 0;
 
 const keys = {left: "ArrowLeft", right: "ArrowRight", up: "ArrowUp", down:  "ArrowDown"};  
 
@@ -152,6 +153,8 @@ function resolveSegment(ball, x1, y1, x2, y2, r, c, dir) {
  
    if (vn < -BREAK_SPEED) {
       grid[r][c].walls &= ~dir
+
+     SHAKE = Math.max(SHAKE, 20);
     
       let nr, nc, opposite;
       
@@ -188,6 +191,8 @@ function resolveSegment(ball, x1, y1, x2, y2, r, c, dir) {
       ball.vx *= 0.5;
       ball.vy *= 0.5; 
    } else if (vn < 0) {
+      SHAKE = Math.max(SHAKE, Math.abs(vn) * 0.01)
+
       ball.vx -= (1 + restitution) * vn * nx;
       ball.vy -= (1 + restitution) * vn * ny;
    }

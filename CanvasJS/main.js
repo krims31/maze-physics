@@ -28,6 +28,11 @@ function loop(now) {
 }
 
 function update(dt) {
+  SHAKE *= Math.pow(0.001, dt)
+
+  if (SHAKE < 0.05) {
+    SHAKE = 0
+  }
   updateBall(dt);
 }
 
@@ -38,8 +43,19 @@ function render() {
   offsetX = (canvas.width - cols * CELL) / 2;
   offsetY = (canvas.height - rows * CELL) / 2;
 
+  ctx.save();
+
+  if (SHAKE > 0) {
+    const sx = (Math.random() - 0.5) * 2 * SHAKE;
+    const sy = (Math.random() - 0.5) * 2 * SHAKE;
+
+    ctx.translate(sx, sy);
+  }
+
   drawMaze(ctx, grid, offsetX, offsetY, CELL)
   drawBall(ctx, ball);
+
+ ctx.restore();
 }
 
 window.addEventListener('resize', resize)
